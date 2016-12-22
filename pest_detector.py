@@ -279,3 +279,4 @@ class PestDetector:
             self.logger.info("Model cleaned up")
 
 
+

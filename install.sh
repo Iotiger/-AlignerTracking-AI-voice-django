@@ -295,3 +295,4 @@ echo "🎉 Smart Garden Protector is ready to protect your garden!"
 
 
 
+

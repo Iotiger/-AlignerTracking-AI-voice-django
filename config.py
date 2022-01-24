@@ -113,3 +113,4 @@ class Config:
         else:
             return self.IMAGES_DIR / "misc" / date_str / f"{event_type}_{time_str}"
 
+

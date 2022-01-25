@@ -278,3 +278,4 @@ echo ""
 echo "📚 For more information, see README.md"
 echo ""
 echo "🎉 Smart Garden Protector is ready to protect your garden!"
+

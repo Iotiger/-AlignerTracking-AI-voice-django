@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Garden Protector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .status-card {
+            transition: transform 0.2s;
+        }
+        .status-card:hover {
+            transform: translateY(-2px);
+        }
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .live-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .status-online {
+            background-color: #28a745;
+            animation: pulse 2s infinite;
+        }
+        .status-offline {
+            background-color: #dc3545;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .detection-item {
+            border-left: 4px solid #28a745;
+            padding-left: 15px;
+            margin-bottom: 10px;
+        }
+        .spray-item {
+            border-left: 4px solid #007bff;
+            padding-left: 15px;
+            margin-bottom: 10px;
+        }
+        .config-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt"></i> Smart Garden Protector
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">
+                    <span class="live-indicator" id="statusIndicator"></span>
+                    <span id="statusText">Connecting...</span>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Status Overview -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card status-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-eye fa-2x text-primary mb-2"></i>
+                        <div class="metric-value" id="detectionCount">-</div>
+                        <div class="metric-label">Total Detections</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card status-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tint fa-2x text-info mb-2"></i>
+                        <div class="metric-value" id="sprayCount">-</div>
+                        <div class="metric-label">Spray Activations</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card status-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                        <div class="metric-value" id="uptime">-</div>
+                        <div class="metric-label">System Uptime</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card status-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-hdd fa-2x text-success mb-2"></i>
+                        <div class="metric-value" id="storageUsed">-</div>
+                        <div class="metric-label">Storage Used</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="row">
+            <!-- System Status -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-line"></i> System Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Camera Status</h6>
+                                <p id="cameraStatus">Checking...</p>
+                                
+                                <h6>Water Sprayer</h6>
+                                <p id="sprayerStatus">Checking...</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Notifications</h6>
+                                <p id="notificationStatus">Checking...</p>
+                                
+                                <h6>Last Detection</h6>
+                                <p id="lastDetection">None</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-history"></i> Recent Activity</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="recentActivity">
+                            <p class="text-muted">Loading recent activity...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cogs"></i> System Controls</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary" onclick="testDetection()">
+                                <i class="fas fa-video"></i> Test Detection
+                            </button>
+                            <button class="btn btn-info" onclick="testSprayer()">
+                                <i class="fas fa-tint"></i> Test Sprayer
+                            </button>
+                            <button class="btn btn-warning" onclick="testNotifications()">
+                                <i class="fas fa-bell"></i> Test Notifications
+                            </button>
+                            <button class="btn btn-danger" onclick="emergencyStop()">
+                                <i class="fas fa-stop"></i> Emergency Stop
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuration -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-sliders-h"></i> Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="configForm">
+                            <div class="mb-3">
+                                <label class="form-label">Detection Interval (seconds)</label>
+                                <input type="number" class="form-control" id="detectionInterval" min="0.5" step="0.1">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Confidence Threshold</label>
+                                <input type="number" class="form-control" id="confidenceThreshold" min="0" max="1" step="0.1">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Spray Duration (seconds)</label>
+                                <input type="number" class="form-control" id="sprayDuration" min="0.5" step="0.1">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Spray Cooldown (seconds)</label>
+                                <input type="number" class="form-control" id="sprayCooldown" min="0" step="1">
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="waterSprayerEnabled">
+                                <label class="form-check-label" for="waterSprayerEnabled">
+                                    Enable Water Sprayer
+                                </label>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="notificationsEnabled">
+                                <label class="form-check-label" for="notificationsEnabled">
+                                    Enable Notifications
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-save"></i> Save Configuration
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let statusInterval;
+        let activityInterval;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSystemStatus();
+            loadConfiguration();
+            loadRecentActivity();
+            
+            // Set up auto-refresh
+            statusInterval = setInterval(loadSystemStatus, 5000);
+            activityInterval = setInterval(loadRecentActivity, 10000);
+        });
+
+        // Load system status
+        async function loadSystemStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const status = await response.json();
+                
+                // Update status indicator
+                const indicator = document.getElementById('statusIndicator');
+                const statusText = document.getElementById('statusText');
+                
+                if (status.status === 'running') {
+                    indicator.className = 'live-indicator status-online';
+                    statusText.textContent = 'Online';
+                } else {
+                    indicator.className = 'live-indicator status-offline';
+                    statusText.textContent = 'Offline';
+                }
+                
+                // Update metrics
+                document.getElementById('detectionCount').textContent = status.detection_count || 0;
+                document.getElementById('sprayCount').textContent = status.spray_count || 0;
+                document.getElementById('uptime').textContent = status.uptime || '-';
+                
+                // Update component status
+                if (status.camera) {
+                    document.getElementById('cameraStatus').textContent = 
+                        `Status: ${status.camera.status}, ${status.camera.width}x${status.camera.height}`;
+                }
+                
+                if (status.sprayer) {
+                    document.getElementById('sprayerStatus').textContent = 
+                        `Status: ${status.sprayer.enabled ? 'Enabled' : 'Disabled'}, ` +
+                        `Cooldown: ${status.sprayer.cooldown_remaining?.toFixed(1) || 0}s`;
+                }
+                
+                if (status.notifications) {
+                    document.getElementById('notificationStatus').textContent = 
+                        `Email: ${status.notifications.email_enabled ? 'Enabled' : 'Disabled'}, ` +
+                        `SMS: ${status.notifications.sms_enabled ? 'Enabled' : 'Disabled'}`;
+                }
+                
+                if (status.storage) {
+                    document.getElementById('storageUsed').textContent = 
+                        `${status.storage.total_size_mb || 0} MB`;
+                }
+                
+            } catch (error) {
+                console.error('Error loading system status:', error);
+            }
+        }
+
+        // Load configuration
+        async function loadConfiguration() {
+            try {
+                const response = await fetch('/api/config');
+                const config = await response.json();
+                
+                document.getElementById('detectionInterval').value = config.detection_interval || 1.0;
+                document.getElementById('confidenceThreshold').value = config.min_confidence_threshold || 0.5;
+                document.getElementById('sprayDuration').value = config.spray_duration || 2.0;
+                document.getElementById('sprayCooldown').value = config.spray_cooldown || 30.0;
+                document.getElementById('waterSprayerEnabled').checked = config.water_sprayer_enabled || false;
+                document.getElementById('notificationsEnabled').checked = config.notifications_enabled || false;
+                
+            } catch (error) {
+                console.error('Error loading configuration:', error);
+            }
+        }
+
+        // Load recent activity
+        async function loadRecentActivity() {
+            try {
+                const [detectionsResponse, spraysResponse] = await Promise.all([
+                    fetch('/api/detections?limit=5'),
+                    fetch('/api/spray_events?limit=5')
+                ]);
+                
+                const detections = await detectionsResponse.json();
+                const sprays = await spraysResponse.json();
+                
+                const activityDiv = document.getElementById('recentActivity');
+                let html = '';
+                
+                // Combine and sort by timestamp
+                const allEvents = [
+                    ...detections.map(d => ({...d, type: 'detection'})),
+                    ...sprays.map(s => ({...s, type: 'spray'}))
+                ].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                if (allEvents.length === 0) {
+                    html = '<p class="text-muted">No recent activity</p>';
+                } else {
+                    allEvents.slice(0, 10).forEach(event => {
+                        const time = new Date(event.timestamp).toLocaleString();
+                        if (event.type === 'detection') {
+                            html += `
+                                <div class="detection-item">
+                                    <strong>Pest Detection</strong><br>
+                                    <small class="text-muted">${time}</small><br>
+                                    <span class="badge bg-success">${event.pest_count} pests</span>
+                                    <span class="badge bg-info">${(event.confidence * 100).toFixed(1)}% confidence</span>
+                                </div>
+                            `;
+                        } else {
+                            html += `
+                                <div class="spray-item">
+                                    <strong>Water Spray</strong><br>
+                                    <small class="text-muted">${time}</small><br>
+                                    <span class="badge bg-primary">${event.spray_duration}s duration</span>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+                
+                activityDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+            }
+        }
+
+        // Test functions
+        async function testDetection() {
+            try {
+                const response = await fetch('/api/test_detection', {method: 'POST'});
+                const result = await response.json();
+                alert(result.success ? 'Detection test successful!' : 'Detection test failed!');
+            } catch (error) {
+                alert('Error testing detection: ' + error.message);
+            }
+        }
+
+        async function testSprayer() {
+            try {
+                const response = await fetch('/api/test_sprayer', {method: 'POST'});
+                const result = await response.json();
+                alert(result.success ? 'Sprayer test successful!' : 'Sprayer test failed!');
+            } catch (error) {
+                alert('Error testing sprayer: ' + error.message);
+            }
+        }
+
+        async function testNotifications() {
+            try {
+                const response = await fetch('/api/test_notifications', {method: 'POST'});
+                const result = await response.json();
+                alert(result.success ? 'Notification test successful!' : 'Notification test failed!');
+            } catch (error) {
+                alert('Error testing notifications: ' + error.message);
+            }
+        }
+
+        async function emergencyStop() {
+            if (confirm('Are you sure you want to activate emergency stop?')) {
+                try {
+                    const response = await fetch('/api/emergency_stop', {method: 'POST'});
+                    const result = await response.json();
+                    alert(result.success ? 'Emergency stop activated!' : 'Emergency stop failed!');
+                } catch (error) {
+                    alert('Error with emergency stop: ' + error.message);
+                }
+            }
+        }
+
+        // Save configuration
+        document.getElementById('configForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const configData = {
+                detection_interval: parseFloat(document.getElementById('detectionInterval').value),
+                min_confidence_threshold: parseFloat(document.getElementById('confidenceThreshold').value),
+                spray_duration: parseFloat(document.getElementById('sprayDuration').value),
+                spray_cooldown: parseFloat(document.getElementById('sprayCooldown').value),
+                water_sprayer_enabled: document.getElementById('waterSprayerEnabled').checked,
+                notifications_enabled: document.getElementById('notificationsEnabled').checked
+            };
+            
+            try {
+                const response = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(configData)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Configuration saved successfully!');
+                } else {
+                    alert('Error saving configuration!');
+                }
+            } catch (error) {
+                alert('Error saving configuration: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

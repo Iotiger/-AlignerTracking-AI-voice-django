@@ -1,0 +1,37 @@
+[Unit]
+Description=Smart Garden Protector - AI-powered pest detection and deterrence system
+Documentation=https://github.com/yourusername/smart-garden-protector
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/smart_garden_protector
+Environment=PATH=/home/pi/smart_garden_protector/venv/bin
+Environment=PYTHONPATH=/home/pi/smart_garden_protector
+ExecStart=/home/pi/smart_garden_protector/venv/bin/python /home/pi/smart_garden_protector/main.py
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=smart-garden-protector
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/home/pi/smart_garden_protector/data
+ReadWritePaths=/home/pi/smart_garden_protector/logs
+ReadWritePaths=/home/pi/smart_garden_protector/models
+
+# Resource limits
+LimitNOFILE=65536
+MemoryMax=2G
+CPUQuota=400%
+
+[Install]
+WantedBy=multi-user.target

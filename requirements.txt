@@ -1,0 +1,50 @@
+# Smart Garden Protector Requirements
+# Core dependencies for Raspberry Pi
+
+# Computer Vision and Machine Learning
+opencv-python==4.8.1.78
+torch==2.0.1
+torchvision==0.15.2
+ultralytics==8.0.196
+numpy==1.24.3
+Pillow==10.0.0
+
+# Web Framework
+Flask==2.3.3
+Werkzeug==2.3.7
+
+# Database
+sqlite3  # Built into Python
+
+# GPIO Control (Raspberry Pi)
+RPi.GPIO==0.7.1
+
+# Email and Notifications
+smtplib  # Built into Python
+email  # Built into Python
+
+# Optional: SMS notifications (requires Twilio account)
+# twilio==8.5.0
+
+# System utilities
+psutil==5.9.5
+pathlib  # Built into Python
+threading  # Built into Python
+logging  # Built into Python
+json  # Built into Python
+datetime  # Built into Python
+time  # Built into Python
+os  # Built into Python
+sys  # Built into Python
+signal  # Built into Python
+shutil  # Built into Python
+
+# Development and testing (optional)
+pytest==7.4.2
+pytest-cov==4.1.0
+black==23.7.0
+flake8==6.0.0
+
+# System monitoring
+htop  # System package
+iotop  # System package

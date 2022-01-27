@@ -285,3 +285,4 @@ This is an automated status report from your Smart Garden Protector system.
             'smtp_server': self.config.SMTP_SERVER,
             'smtp_port': self.config.SMTP_PORT
         }
+

@@ -407,3 +407,4 @@ For support, questions, or feature requests:
 **🌱 Protect your garden with the power of AI! 🌱**
 
 *Smart Garden Protector - Making gardening smarter, one detection at a time.*
+

@@ -112,3 +112,4 @@ class Config:
             return self.IMAGES_DIR / "spray_events" / date_str / f"spray_{time_str}"
         else:
             return self.IMAGES_DIR / "misc" / date_str / f"{event_type}_{time_str}"
+

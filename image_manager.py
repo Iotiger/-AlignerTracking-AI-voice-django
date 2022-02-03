@@ -376,3 +376,4 @@ class ImageManager:
         except Exception as e:
             self.logger.error(f"Error in image capture test: {e}")
             return False
+

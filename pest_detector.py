@@ -277,3 +277,4 @@ class PestDetector:
         if self.model:
             del self.model
             self.logger.info("Model cleaned up")
+

@@ -467,3 +467,4 @@ class StorageManager:
         except Exception as e:
             self.logger.error(f"Error getting database stats: {e}")
             return {}
+

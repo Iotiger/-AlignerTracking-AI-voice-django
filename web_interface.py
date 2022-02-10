@@ -365,3 +365,4 @@ class WebInterface:
     def update_spray_count(self):
         """Update spray count (called by main application)."""
         self.spray_count += 1
+

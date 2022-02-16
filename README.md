@@ -408,3 +408,4 @@ For support, questions, or feature requests:
 
 *Smart Garden Protector - Making gardening smarter, one detection at a time.*
 
+

@@ -377,3 +377,4 @@ class ImageManager:
             self.logger.error(f"Error in image capture test: {e}")
             return False
 
+

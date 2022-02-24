@@ -278,3 +278,4 @@ class PestDetector:
             del self.model
             self.logger.info("Model cleaned up")
 
+

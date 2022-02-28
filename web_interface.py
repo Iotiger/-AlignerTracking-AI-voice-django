@@ -366,3 +366,4 @@ class WebInterface:
         """Update spray count (called by main application)."""
         self.spray_count += 1
 
+
